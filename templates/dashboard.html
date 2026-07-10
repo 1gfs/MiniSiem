@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple SIEM</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>Simple SIEM</h1>
+            <p class="subtitle">Security Information &amp; Event Management</p>
+        </div>
+        <button class="refresh-btn" onclick="location.reload()">Refresh</button>
+    </header>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-value">{{ stats.total_events }}</span>
+            <span class="stat-label">Total Events</span>
+        </div>
+        <div class="stat-card alert-stat">
+            <span class="stat-value">{{ stats.open_alerts }}</span>
+            <span class="stat-label">Open Alerts</span>
+        </div>
+        <div class="stat-card warn-stat">
+            <span class="stat-value">{{ stats.high_severity_alerts }}</span>
+            <span class="stat-label">High Severity</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ stats.failed_logins }}</span>
+            <span class="stat-label">Failed Logins</span>
+        </div>
+    </section>
+
+    <main class="panels">
+        <section class="panel">
+            <h2>Alerts</h2>
+            {% if alerts %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Severity</th>
+                            <th>Rule</th>
+                            <th>Title</th>
+                            <th>Status</th>
+                            <th>Time</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in alerts %}
+                        <tr>
+                            <td><span class="badge severity-{{ alert.severity }}">{{ alert.severity }}</span></td>
+                            <td>{{ alert.rule_name }}</td>
+                            <td>
+                                <strong>{{ alert.title }}</strong>
+                                <br><small>{{ alert.description[:120] }}{% if alert.description|length > 120 %}...{% endif %}</small>
+                            </td>
+                            <td><span class="badge status-{{ alert.status }}">{{ alert.status }}</span></td>
+                            <td class="time">{{ alert.created_at[:19] }}</td>
+                            <td>
+                                {% if alert.status == 'open' %}
+                                <button class="ack-btn" onclick="acknowledgeAlert({{ alert.id }})">Ack</button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty">No alerts yet. Ingest some logs to trigger detection rules.</p>
+            {% endif %}
+        </section>
+
+        <section class="panel">
+            <h2>Recent Events</h2>
+            {% if events %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Severity</th>
+                            <th>Type</th>
+                            <th>Source IP</th>
+                            <th>User</th>
+                            <th>Message</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                        <tr>
+                            <td><span class="badge severity-{{ event.severity }}">{{ event.severity }}</span></td>
+                            <td>{{ event.event_type }}</td>
+                            <td class="mono">{{ event.source_ip or '-' }}</td>
+                            <td>{{ event.username or '-' }}</td>
+                            <td class="message-cell">{{ event.message[:100] }}{% if event.message|length > 100 %}...{% endif %}</td>
+                            <td class="time">{{ event.timestamp[:19] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty">No events ingested yet.</p>
+            {% endif %}
+        </section>
+
+        <section class="panel ingest-panel">
+            <h2>Ingest Logs</h2>
+            <form id="ingest-form" onsubmit="ingestLogs(event)">
+                <textarea name="logs" rows="6" placeholder="Paste log lines here, e.g.:
+Jul  8 14:00:01 server sshd[1234]: Failed password for root from 192.168.1.50 port 22 ssh2
+Jul  8 14:00:02 server sshd[1234]: Failed password for admin from 192.168.1.50 port 22 ssh2"></textarea>
+                <button type="submit">Ingest</button>
+            </form>
+            <p id="ingest-result"></p>
+        </section>
+    </main>
+
+    <footer>
+        <p>Simple SIEM &mdash; <a href="/docs">API Docs</a> &mdash; MIT License</p>
+    </footer>
+
+    <script>
+        async function acknowledgeAlert(id) {
+            const res = await fetch(`/api/alerts/${id}/acknowledge`, { method: 'POST' });
+            if (res.ok) location.reload();
+        }
+
+        async function ingestLogs(e) {
+            e.preventDefault();
+            const form = e.target;
+            const logs = form.logs.value;
+            const result = document.getElementById('ingest-result');
+
+            const body = new FormData();
+            body.append('logs', logs);
+            body.append('source', 'dashboard');
+
+            const res = await fetch('/api/logs/bulk', { method: 'POST', body });
+            const data = await res.json();
+            result.textContent = `Ingested ${data.ingested} log line(s). Refreshing...`;
+            setTimeout(() => location.reload(), 1000);
+        }
+    </script>
+</body>
+</html>

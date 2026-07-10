@@ -1,0 +1,34 @@
+- name: brute_force_ssh
+  description: Detect multiple failed SSH login attempts from the same IP
+  severity: high
+  event_type: auth_failure
+  threshold: 5
+  window_seconds: 300
+
+- name: privilege_escalation
+  description: Detect sudo/privilege escalation commands
+  severity: medium
+  event_type: privilege_escalation
+  keyword_match: null
+
+- name: suspicious_keywords
+  description: Detect logs containing known attack patterns
+  severity: high
+  event_type: generic
+  keywords:
+    - "sql injection"
+    - "xss"
+    - "shell shock"
+    - "/etc/passwd"
+    - "wget http"
+    - "curl http"
+    - "base64 -d"
+    - "chmod 777"
+    - "nc -e"
+    - "reverse shell"
+
+- name: off_hours_login
+  description: Successful login outside business hours (before 6am or after 10pm UTC)
+  severity: medium
+  event_type: auth_success
+  off_hours: true

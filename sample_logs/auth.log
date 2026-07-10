@@ -1,0 +1,15 @@
+Jul  8 08:15:01 webserver sshd[4521]: Accepted publickey for deploy from 10.0.1.5 port 44122 ssh2
+Jul  8 08:30:22 webserver sshd[4528]: Accepted password for admin from 10.0.1.10 port 52341 ssh2
+Jul  8 09:12:44 webserver sudo: admin : TTY=pts/0 ; PWD=/home/admin ; USER=root ; COMMAND=/usr/bin/apt update
+Jul  8 10:05:17 webserver sshd[4601]: Failed password for root from 203.0.113.45 port 48921 ssh2
+Jul  8 10:05:19 webserver sshd[4601]: Failed password for root from 203.0.113.45 port 48921 ssh2
+Jul  8 10:05:21 webserver sshd[4601]: Failed password for admin from 203.0.113.45 port 48921 ssh2
+Jul  8 10:05:23 webserver sshd[4601]: Failed password for admin from 203.0.113.45 port 48921 ssh2
+Jul  8 10:05:25 webserver sshd[4601]: Failed password for test from 203.0.113.45 port 48921 ssh2
+Jul  8 10:05:27 webserver sshd[4601]: Failed password for user from 203.0.113.45 port 48921 ssh2
+Jul  8 10:05:29 webserver sshd[4601]: Failed password for guest from 203.0.113.45 port 48921 ssh2
+Jul  8 11:22:33 webserver sshd[4712]: Accepted password for deploy from 10.0.1.5 port 33210 ssh2
+Jul  8 14:45:00 webserver sshd[4890]: Failed password for invalid user oracle from 198.51.100.77 port 55102 ssh2
+Jul  8 15:30:12 webserver sudo: deploy : TTY=pts/1 ; PWD=/var/www ; USER=root ; COMMAND=/bin/systemctl restart nginx
+Jul  8 16:00:01 webserver kernel: [UFW BLOCK] IN=eth0 OUT= MAC= SRC=198.51.100.77 DST=10.0.1.20 PROTO=TCP SPT=55102 DPT=22
+Jul  8 23:15:44 webserver sshd[5102]: Accepted password for backup from 10.0.1.20 port 41200 ssh2
